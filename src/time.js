@@ -9,6 +9,25 @@ export function formatSpainTime(timestamp) {
   })
 }
 
+// Fecha YYYY-MM-DD en hora local, igual que el valor de un <input type="date">.
+// (No vale cortar el ISO por la "T": va en UTC y de madrugada da el día anterior.)
+export function toLocalDateString(value) {
+  if (!value) return ''
+  const d = new Date(value)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+// Para cada mensaje, la fecha del último anterior que SÍ la tiene: los
+// separadores de día no deben dispararse por un hueco sin fecha en medio.
+export function previousDates(messages) {
+  let last
+  return messages.map(m => {
+    const previous = last
+    if (m?.timestamp) last = m.timestamp
+    return previous
+  })
+}
+
 // "Hoy" / "Ayer" / fecha completa, para separadores de fecha en listas de mensajes o chats.
 export function getDateLabel(isoString) {
   if (!isoString) return null

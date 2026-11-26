@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback, useRef, useMemo } from 'react'
 import { supabase } from './supabaseClient'
 import { splitSystemContext, renderRichText, AGENT_MARKER, AGENT_CLOSE_MARKER } from './format'
-import { getDateLabel, isDifferentDay } from './time'
+import { getDateLabel, isDifferentDay, previousDates } from './time'
 import CustomerEmailBar from './CustomerEmailBar'
 
 // A partir de este nº de caracteres, el mensaje se colapsa con un "Ver más".
@@ -77,6 +77,8 @@ export default function ChatViewer({ sessionId, onBack, className }) {
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages])
+
+  const previousDateByIndex = useMemo(() => previousDates(messages), [messages])
 
   const formatTime = (isoString) => {
     if (!isoString) return null
@@ -226,8 +228,15 @@ export default function ChatViewer({ sessionId, onBack, className }) {
           </div>
         )}
 
+        {/* Chats antiguos: sus primeros mensajes perdieron la fecha al guardarse */}
+        {!loading && !error && messages.length > 0 && !messages[0]?.timestamp && (
+          <div className="date-separator">
+            <span>Mensajes sin fecha ni hora guardadas</span>
+          </div>
+        )}
+
         {!loading && !error && messages.map((msg, i) => {
-          const showDateSeparator = isDifferentDay(msg.timestamp, messages[i - 1]?.timestamp)
+          const showDateSeparator = isDifferentDay(msg.timestamp, previousDateByIndex[i])
           const dateLabel = showDateSeparator ? getDateLabel(msg.timestamp) : null
           const { text, products, isAgent, isAgentClose } = splitSystemContext(msg.content)
           const isLong = text.length > COLLAPSE_THRESHOLD

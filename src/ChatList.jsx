@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
 import { supabaseConfigError } from './supabaseClient'
-import { formatSpainTime, getDateLabel, isDifferentDay } from './time'
+import { formatSpainTime, getDateLabel, isDifferentDay, toLocalDateString } from './time'
 import { cleanPreview, highlight, AGENT_MARKER, AGENT_CLOSE_MARKER } from './format'
 import StatsBar from './StatsBar'
 import { isUnread, markSeen } from './unread'
@@ -41,7 +41,7 @@ export default function ChatList({ onSelect, selectedId, onSignOut }) {
     return sessions.filter(session => {
       const matchCategory = categoryFilter === 'ALL' || session.category === categoryFilter
 
-      const sessionDate = session.updated_at ? session.updated_at.split('T')[0] : ''
+      const sessionDate = toLocalDateString(session.updated_at)
       const matchDate = !dateFilter || sessionDate === dateFilter
 
       const matchSearch = !searchTerm ||
@@ -100,10 +100,7 @@ export default function ChatList({ onSelect, selectedId, onSignOut }) {
   const clearFilters = () => { setSearchTerm(''); setDateFilter(''); setCategoryFilter('ALL'); setUnreadOnly(false) }
 
   // Fecha de hoy en formato YYYY-MM-DD (huso horario local), igual que el <input type="date">
-  const todayStr = useMemo(() => {
-    const d = new Date()
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-  }, [])
+  const todayStr = useMemo(() => toLocalDateString(new Date()), [])
 
   const toggleToday = () => setDateFilter(dateFilter === todayStr ? '' : todayStr)
   const toggleDerivacion = () => setCategoryFilter(categoryFilter === 'DERIVACION_HUMANA' ? 'ALL' : 'DERIVACION_HUMANA')
