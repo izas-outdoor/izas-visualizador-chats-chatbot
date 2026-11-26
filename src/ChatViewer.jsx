@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback, useRef, useMemo } from 'react'
 import { supabase } from './supabaseClient'
 import { splitSystemContext, renderRichText, AGENT_MARKER, AGENT_CLOSE_MARKER } from './format'
 import { getDateLabel, isDifferentDay } from './time'
+import CustomerEmailBar from './CustomerEmailBar'
 
 // A partir de este nº de caracteres, el mensaje se colapsa con un "Ver más".
 const COLLAPSE_THRESHOLD = 500
@@ -10,6 +11,8 @@ const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || 'https://izas-chatbot-ba
 
 export default function ChatViewer({ sessionId, onBack, className }) {
   const [messages, setMessages] = useState([])
+  // Fila de la sesión: categoría y estado del aviso por correo al cliente
+  const [sessionInfo, setSessionInfo] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
   const [copied, setCopied] = useState(false)
@@ -27,10 +30,11 @@ export default function ChatViewer({ sessionId, onBack, className }) {
     if (!silent) {
       setLoading(true)
       setError(null)
+      setSessionInfo(null)
     }
     const { data, error } = await supabase
       .from('chat_sessions')
-      .select('conversation')
+      .select('conversation, category, customer_email, email_status, email_error, email_due_at, email_notified_at')
       .eq('session_id', sessionId)
       .single()
 
@@ -40,6 +44,7 @@ export default function ChatViewer({ sessionId, onBack, className }) {
     } else {
       setError(null)
       setMessages(data?.conversation || [])
+      setSessionInfo(data)
     }
     if (!silent) setLoading(false)
   }, [sessionId])
@@ -198,6 +203,13 @@ export default function ChatViewer({ sessionId, onBack, className }) {
           <span className="header-count">{messages.length} mensajes</span>
         )}
       </div>
+
+      {!loading && !error && (
+        <CustomerEmailBar
+          session={sessionInfo}
+          agentHasReplied={messages.some(m => typeof m?.content === 'string' && m.content.startsWith(AGENT_MARKER))}
+        />
+      )}
 
       <div className="messages-container" ref={containerRef} onScroll={handleScroll}>
         {loading && (

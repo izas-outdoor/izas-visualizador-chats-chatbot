@@ -22,7 +22,7 @@ export function useSessions() {
     while (true) {
       const { data, error } = await supabase
         .from('chat_sessions')
-        .select('session_id, category, updated_at, conversation')
+        .select('session_id, category, updated_at, conversation, email_status, email_due_at')
         .order('updated_at', { ascending: false })
         .range(from, from + PAGE_SIZE - 1)
 

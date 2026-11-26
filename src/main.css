@@ -249,6 +249,33 @@ body {
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
 }
 
+/* Correo del cliente y estado del aviso, bajo la cabecera del chat */
+.email-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding: 8px 24px;
+  font-size: 12px;
+  background: #f8fafc;
+  color: var(--text-dark);
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.email-bar a {
+  color: inherit;
+  font-weight: 700;
+}
+
+.email-bar.warning {
+  background: #fef9c3;
+  color: #854d0e;
+}
+
+.email-bar.error {
+  background: var(--badge-urgent-bg);
+  color: #b91c1c;
+}
+
 /* HEADER DE LA BARRA LATERAL (Con filtro) */
 .sidebar-header {
   padding: 16px;

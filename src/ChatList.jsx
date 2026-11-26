@@ -5,6 +5,7 @@ import { cleanPreview, highlight, AGENT_MARKER, AGENT_CLOSE_MARKER } from './for
 import StatsBar from './StatsBar'
 import { isUnread, markSeen } from './unread'
 import { useSessions } from './useSessions'
+import { emailFailed } from './CustomerEmailBar'
 
 // Color estable por categoría (aparte de la urgente, que siempre es roja).
 // Mismo nombre de categoría -> mismo tono siempre, calculado por hash simple.
@@ -233,6 +234,7 @@ export default function ChatList({ onSelect, selectedId, onSignOut }) {
                 <span className={getBadgeClass(s)} style={getBadgeStyle(s)}>
                   {getBadgeLabel(s)}
                 </span>
+                {emailFailed(s) && <span className="badge urgent">✉️ Correo no enviado</span>}
                 <span className="meta-right">
                   <span className="msg-count">{getMessageCount(s.conversation)} msg</span>
                   <span>{formatSpainTime(s.updated_at)}</span>
