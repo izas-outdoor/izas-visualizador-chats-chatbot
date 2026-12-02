@@ -1,54 +1,124 @@
+/* =========================================================
+   VISUALIZADOR DE CHATS · IZAS
+   Sigue la "Guía de diseño y marca web" (v1.0, octubre 2026):
+   fondo blanco u oscuro #211F1F, un solo acento lima, sin sombras,
+   Syne en títulos, Chivo en texto y Poppins en cifras.
+   El tema lo pone <html data-theme="light|dark"> (ver theme.jsx).
+========================================================= */
 :root {
-  /* --- PALETA IZAS (Basada en tu widget) --- */
-  --brand-dark: #0D2B1D;
-  /* Verde oscuro principal */
-  --brand-light: #8edfae;
-  /* Verde claro texto/detalles */
-  --brand-accent: #2ecc71;
-  /* Verde brillante (Online/Activo) */
-  --brand-hover: #1a4f36;
-  /* Verde un poco más claro para hovers */
+  /* --- Tokens de la guía --- */
+  --iz-ink: #211F1F;
+  --iz-cream: #F1EDE6;
+  --iz-lime: #C3DB5B;
+  --iz-lime-hover: #d3e67e;
+  --iz-lime-ink: #7E8F34;
+  --iz-display: 'Syne', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --iz-body: 'Chivo', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --iz-num: 'Poppins', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --iz-r-card: 24px;
+  --iz-r-box: 16px;
+  --iz-r-pill: 9999px;
 
-  /* --- SIDEBAR (Oscuro para contraste) --- */
-  --sidebar-bg: var(--brand-dark);
-  --sidebar-border: #1a4f36;
-  --sidebar-text: #ffffff;
-  --sidebar-muted: #8edfae;
-  /* Usamos el verde claro para textos secundarios */
-
-  /* --- ÁREA DE CHAT (Claro para simular el widget) --- */
-  --chat-bg: #f0f2f5;
-  /* Fondo gris del widget */
-  --chat-header-bg: #ffffff;
-  --text-dark: #333333;
-  /* Texto general en fondo claro */
-
-  /* --- BURBUJAS (Idénticas al widget) --- */
-  --msg-user-bg: var(--brand-dark);
-  --msg-user-text: #ffffff;
-  --msg-bot-bg: #ffffff;
-  --msg-bot-text: #333333;
-
-  /* --- BADGES --- */
-  --badge-urgent-bg: #fee2e2;
-  --badge-urgent-text: #ef4444;
-  --badge-general-bg: rgba(142, 223, 174, 0.2);
-  /* Verde marca transparente */
-  --badge-general-text: #8edfae;
+  /* --- Tema claro (por defecto) --- */
+  --bg: #FFFFFF;                      /* paneles: lista, cabeceras, tarjetas */
+  --bg-soft: #F6F4EF;                 /* zona de mensajes, igual que el widget */
+  --surface: #FFFFFF;                 /* burbujas del bot, tarjetas sobre bg-soft */
+  --text: var(--iz-ink);
+  --muted: #6B6767;
+  --line: rgba(33, 31, 31, .14);
+  --hover: rgba(33, 31, 31, .05);
+  --selected: rgba(195, 219, 91, .24);
+  --accent: var(--iz-lime-ink);       /* bordes, iconos y gráficas sobre blanco */
+  --accent-text: var(--iz-ink);       /* el lima no tiene contraste AA como texto sobre blanco */
+  --fill: var(--iz-lime);             /* relleno de botones y burbuja del cliente */
+  --fill-hover: var(--iz-lime-hover);
+  --on-fill: var(--iz-ink);
+  --error: #b91c1c;
+  --error-soft: rgba(185, 28, 28, .08);
+  --on-error: #FFFFFF;
+  --warning: #7a5a00;
+  --warning-soft: #fbf3d6;
+  --mark: rgba(195, 219, 91, .6);
+  --focus: var(--iz-ink);
 }
 
-* {
-  box-sizing: border-box;
+:root[data-theme="dark"] {
+  --bg: var(--iz-ink);
+  --bg-soft: var(--iz-ink);
+  --surface: rgba(241, 237, 230, .06);
+  --text: var(--iz-cream);
+  --muted: rgba(241, 237, 230, .64);
+  --line: rgba(241, 237, 230, .18);
+  --hover: rgba(241, 237, 230, .06);
+  --selected: rgba(195, 219, 91, .14);
+  --accent: var(--iz-lime);
+  --accent-text: var(--iz-lime);
+  --error: #ff8a80;
+  --error-soft: rgba(255, 138, 128, .12);
+  --on-error: var(--iz-ink);
+  --warning: #f2d27a;
+  --warning-soft: rgba(242, 210, 122, .12);
+  --mark: rgba(195, 219, 91, .35);
+  --focus: var(--iz-cream);
 }
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; }
 
 body {
-  margin: 0;
-  font-family: 'Inter', system-ui, sans-serif;
-  background: var(--sidebar-bg);
-  /* Fondo base oscuro */
+  font-family: var(--iz-body);
+  font-size: 14px;
+  line-height: 1.5;
+  background: var(--bg);
+  color: var(--text);
   height: 100vh;
   overflow: hidden;
+  -webkit-font-smoothing: antialiased;
 }
+
+button, input, select, textarea { font: inherit; color: inherit; }
+
+/* Cifras (precios, contadores, fechas, horas, códigos): siempre Poppins */
+.num, .stat-num, .kpi-value, .msg-count, .message-time, .chat-id, .session-id,
+.header-count, .results-count, .stats-table td:last-child {
+  font-family: var(--iz-num);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Iconos (Material Symbols Outlined) */
+.icon {
+  font-size: 20px;
+  line-height: 1;
+  vertical-align: middle;
+  user-select: none;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--iz-r-pill);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background .15s, color .15s, border-color .15s;
+  flex-shrink: 0;
+}
+
+.icon-btn:hover { background: var(--hover); color: var(--text); }
+
+/* Foco visible en todo lo interactivo */
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* ───── SCROLLBARS finas ───── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
 
 /* ───── SHELL (pestañas Bandeja / Estadísticas + contenido) ───── */
 .app-shell {
@@ -62,37 +132,39 @@ body {
 .app-tabs {
   display: flex;
   align-items: center;
+  gap: 4px;
   flex-shrink: 0;
-  background: var(--sidebar-bg);
-  border-bottom: 1px solid var(--sidebar-border);
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
   padding: 0 12px;
 }
 
 .app-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   background: none;
   border: none;
-  border-bottom: 2px solid transparent;
+  border-bottom: 3px solid transparent;
   border-radius: 0;
-  color: var(--sidebar-muted);
-  font-family: inherit;
+  color: var(--muted);
   font-size: 13px;
-  font-weight: 600;
-  padding: 14px 16px;
+  font-weight: 700;
+  padding: 14px 14px 11px;
+  white-space: nowrap;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: color .15s, border-color .15s;
 }
 
-.app-tab:hover {
-  color: #ffffff;
-}
+.app-tab .icon { font-size: 18px; }
+.app-tab:hover { color: var(--text); }
+.app-tab.active { color: var(--text); border-bottom-color: var(--fill); }
 
-.app-tab.active {
-  color: #ffffff;
-  border-bottom-color: var(--brand-accent);
-}
-
-.app-tabs-signout {
+.app-tabs-actions {
   margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 2px;
 }
 
 .app-body {
@@ -103,7 +175,7 @@ body {
 
 .layout {
   display: grid;
-  grid-template-columns: 320px minmax(0, 1fr);
+  grid-template-columns: 340px minmax(0, 1fr);
   /* minmax(0, 1fr) en vez de la fila implícita "auto": una fila "auto" se
      dimensiona por el contenido de sus hijos, así que un height:100% en
      .chat-viewer/.chat-list quedaba indeterminado y crecía con la
@@ -114,182 +186,27 @@ body {
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  /* Evitamos scroll en el layout principal */
 }
 
-/* ───── SCROLLBARS (Estilo Widget) ───── */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #ccc;
-  border-radius: 3px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-/* ───── SIDEBAR (La lista de chats) ───── */
+/* ───── BARRA LATERAL (lista de chats) ───── */
 .chat-list {
-  background: var(--sidebar-bg);
-  border-right: 1px solid var(--sidebar-border);
+  background: var(--bg);
+  border-right: 1px solid var(--line);
   overflow-y: auto;
   display: flex;
   flex-direction: column;
 }
 
-.chat-item {
-  padding: 16px;
-  cursor: pointer;
-  border-bottom: 1px solid var(--sidebar-border);
-  transition: all 0.2s ease;
-  position: relative;
-}
-
-.chat-item:hover {
-  background: var(--brand-hover);
-}
-
-.chat-item.active {
-  background: var(--brand-hover);
-  border-left: 4px solid var(--brand-accent);
-}
-
-/* Punto verde para chats con actividad nueva desde la última vez que se abrieron */
-.chat-item.unread .chat-preview {
-  color: #ffffff;
-  font-weight: 700;
-}
-
-.unread-dot {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--brand-accent);
-  box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.25);
-}
-
-.chat-id {
-  font-family: 'SF Mono', 'Menlo', monospace;
-  font-size: 11px;
-  color: var(--sidebar-muted);
-  /* Verde claro */
-  margin-bottom: 6px;
-  opacity: 0.8;
-}
-
-.chat-preview {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--sidebar-text);
-  /* Blanco */
-  margin-bottom: 8px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.chat-meta {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 11px;
-  color: var(--sidebar-muted);
-}
-
-/* Separador de fecha entre chats en la bandeja (tema oscuro) */
-.list-date-separator {
-  display: flex;
-  justify-content: center;
-  padding: 10px 0 6px;
-}
-
-.list-date-separator span {
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--sidebar-muted);
-  opacity: 0.6;
-}
-
-/* ───── CHAT VIEWER (El panel derecho) ───── */
-.chat-viewer {
-  background: var(--chat-bg);
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-height: 0;
-  position: relative;
-
-  /* AÑADE ESTO: */
-  width: 100%;
-  min-width: 0;
-  /* Permite que flexbox encoja los hijos si es necesario */
-}
-
-/* HEADER DEL CHAT */
-.chat-header {
-  padding: 16px 24px;
-  border-bottom: 1px solid #e5e5e5;
-  background: var(--chat-header-bg);
-  color: var(--text-dark);
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
-}
-
-/* Correo del cliente y estado del aviso, bajo la cabecera del chat */
-.email-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-  padding: 8px 24px;
-  font-size: 12px;
-  background: #f8fafc;
-  color: var(--text-dark);
-  border-bottom: 1px solid #e5e5e5;
-}
-
-.email-bar a {
-  color: inherit;
-  font-weight: 700;
-}
-
-.email-bar.warning {
-  background: #fef9c3;
-  color: #854d0e;
-}
-
-.email-bar.error {
-  background: var(--badge-urgent-bg);
-  color: #b91c1c;
-}
-
-/* HEADER DE LA BARRA LATERAL (Con filtro) */
 .sidebar-header {
-  padding: 16px;
-  background-color: var(--sidebar-bg);
-  /* Mismo fondo que la barra */
-  border-bottom: 1px solid var(--sidebar-border);
+  padding: 18px 16px 14px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
   position: sticky;
-  /* SE QUEDA FIJO AL HACER SCROLL */
   top: 0;
   z-index: 20;
-  /* Por encima de la lista */
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .sidebar-title-row {
@@ -300,304 +217,598 @@ body {
 }
 
 .sidebar-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: white;
   margin: 0;
-}
-
-.sign-out-btn {
-  background: none;
-  border: none;
-  color: var(--sidebar-muted);
-  font-size: 16px;
-  cursor: pointer;
-  padding: 4px 6px;
-  border-radius: 6px;
-  line-height: 1;
-  opacity: 0.7;
-  transition: all 0.15s;
-  flex-shrink: 0;
-}
-
-.sign-out-btn:hover {
-  opacity: 1;
-  background: rgba(255, 255, 255, 0.08);
-  color: white;
-}
-
-/* ───── PANTALLA DE LOGIN ───── */
-.auth-loading {
-  height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--brand-dark);
-  color: var(--sidebar-muted);
-  font-size: 14px;
-}
-
-.login-screen {
-  height: 100vh;
-  width: 100vw;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--brand-dark);
-}
-
-.login-card {
-  width: 100%;
-  max-width: 320px;
-  padding: 32px 28px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--sidebar-border);
-  border-radius: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  text-align: center;
-}
-
-.login-title {
-  color: white;
+  font-family: var(--iz-display);
   font-size: 18px;
   font-weight: 700;
-  margin: 0 0 4px;
-}
-
-.login-subtitle {
-  color: var(--sidebar-muted);
-  font-size: 13px;
-  margin: 0 0 18px;
-  opacity: 0.85;
-}
-
-.login-input {
-  width: 100%;
-  padding: 12px 14px;
-  border-radius: 8px;
-  background-color: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--sidebar-border);
-  color: white;
-  font-size: 14px;
-  outline: none;
-  transition: border-color 0.2s;
-  font-family: inherit;
-  box-sizing: border-box;
-}
-
-.login-input:focus {
-  border-color: var(--brand-accent);
-}
-
-.login-error {
-  color: var(--badge-urgent-text);
-  font-size: 12px;
-  margin: 10px 0 0;
-}
-
-.login-button {
-  margin-top: 14px;
-  padding: 12px;
-  border-radius: 8px;
-  border: none;
-  background: var(--brand-accent);
-  color: var(--brand-dark);
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  font-family: inherit;
-  transition: opacity 0.2s;
-}
-
-.login-button:hover {
-  opacity: 0.9;
-}
-
-.login-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+  letter-spacing: -.01em;
+  color: var(--text);
 }
 
 .results-count {
+  font-family: var(--iz-num);
   font-size: 12px;
   font-weight: 500;
-  color: var(--sidebar-muted);
-  opacity: 0.8;
+  color: var(--muted);
+  letter-spacing: 0;
 }
 
-/* Chips de filtro rápido (Hoy / Derivación humana) */
-.quick-filters {
+.sign-out-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 6px;
+  border-radius: var(--iz-r-pill);
+  line-height: 1;
+}
+
+.sign-out-btn:hover { background: var(--hover); color: var(--text); }
+
+/* Chats */
+.chat-item {
+  padding: 14px 16px 14px 18px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--line);
+  border-left: 3px solid transparent;
+  transition: background .15s;
+  position: relative;
+}
+
+.chat-item:hover { background: var(--hover); }
+
+.chat-item.active {
+  background: var(--selected);
+  border-left-color: var(--accent);
+}
+
+.chat-item:focus-visible { outline-offset: -3px; }
+
+.chat-item.unread .chat-preview { font-weight: 700; }
+
+/* Punto para chats con actividad nueva desde la última vez que se abrieron */
+.unread-dot {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.chat-id {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 4px;
+  padding-right: 18px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chat-preview {
+  font-size: 14px;
+  color: var(--text);
+  margin-bottom: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chat-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.chat-meta .meta-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.msg-count {
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 0 7px;
+  border-radius: var(--iz-r-pill);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+/* Separador de fecha entre chats en la bandeja */
+.list-date-separator {
+  padding: 14px 18px 6px;
+}
+
+.list-date-separator span {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  color: var(--muted);
+}
+
+/* ───── ESTADÍSTICAS RÁPIDAS (cabecera de la lista) ───── */
+.stats-bar {
   display: flex;
   gap: 8px;
-  margin-top: 10px;
+}
+
+.stat {
+  flex: 1;
+  border: 1px solid var(--line);
+  border-radius: var(--iz-r-box);
+  padding: 10px 6px 8px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stat-num {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1;
+}
+
+.stat-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: var(--muted);
+}
+
+.stat-alert { border-color: var(--error); background: var(--error-soft); }
+.stat-alert .stat-num { color: var(--error); }
+
+/* ───── FILTROS ───── */
+.quick-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .quick-filter-chip {
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--sidebar-border);
-  background: rgba(255, 255, 255, 0.05);
-  color: var(--sidebar-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: var(--iz-r-pill);
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
-  transition: all 0.2s;
-  font-family: inherit;
+  transition: background .15s, border-color .15s, color .15s;
 }
 
-.quick-filter-chip:hover {
-  border-color: var(--brand-light);
-  background: rgba(255, 255, 255, 0.1);
-}
+.quick-filter-chip:hover { border-color: var(--text); }
 
 .quick-filter-chip.active {
-  background: var(--brand-accent);
-  border-color: var(--brand-accent);
-  color: var(--brand-dark);
+  background: var(--fill);
+  border-color: var(--fill);
+  color: var(--on-fill);
 }
+
+.quick-filter-chip.urgent { color: var(--error); }
+.quick-filter-chip.urgent:hover { border-color: var(--error); }
 
 .quick-filter-chip.urgent.active {
-  background: var(--badge-urgent-text);
-  border-color: var(--badge-urgent-text);
-  color: white;
+  background: var(--error);
+  border-color: var(--error);
+  color: var(--on-error);
 }
 
-/* Contenedor de los filtros para que tengan espacio entre ellos */
 .sidebar-controls {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  /* Espacio entre buscador, fecha y categoría */
-  margin-top: 10px;
+  gap: 8px;
 }
 
-/* Estilo unificado para Inputs y Selects */
 .sidebar-input {
   width: 100%;
-  padding: 10px 12px;
-  border-radius: 8px;
-  background-color: rgba(255, 255, 255, 0.05);
-  /* Fondo oscuro translúcido */
-  border: 1px solid var(--sidebar-border);
-  color: var(--sidebar-muted);
-  /* Tu verde claro */
+  padding: 9px 16px;
+  border-radius: var(--iz-r-pill);
+  background-color: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--text);
   font-size: 13px;
   outline: none;
-  transition: all 0.2s;
-  font-family: inherit;
+  transition: border-color .15s;
 }
 
-.sidebar-input:focus {
-  border-color: var(--brand-accent);
-  background-color: rgba(255, 255, 255, 0.1);
-}
+.sidebar-input:focus { border-color: var(--accent); }
+.sidebar-input::placeholder { color: var(--muted); }
 
-.sidebar-input::placeholder {
-  color: rgba(142, 223, 174, 0.5);
-  /* Verde claro muy suave */
-}
-
-/* Ajuste específico para el selector (para mantener tu flecha custom si la tenías) */
 select.sidebar-input {
   cursor: pointer;
   appearance: none;
-  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238edfae' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
-  background-repeat: no-repeat;
-  background-position: right 10px center;
-  background-size: 16px;
-}
-
-/* Las opciones del select en VERDE OSCURO (como pediste) */
-select.sidebar-input option {
-  background-color: white;
-  color: #0D2B1D;
-  font-weight: 500;
-  padding: 10px;
-}
-
-/* Ajuste para el input de fecha en navegadores Webkit (Chrome/Edge) para que el icono sea claro */
-input[type="date"]::-webkit-calendar-picker-indicator {
-  filter: invert(1);
-  /* Vuelve el icono del calendario blanco */
-  opacity: 0.6;
-  cursor: pointer;
-}
-
-/* SELECTOR DE FILTRO ESTILIZADO */
-.filter-select {
-  width: 100%;
-  padding: 8px 12px;
-  border-radius: 6px;
-  background-color: rgba(255, 255, 255, 0.05);
-  /* Fondo sutil */
-  border: 1px solid var(--sidebar-border);
-  color: var(--sidebar-muted);
-  /* Verde claro texto */
-  font-size: 13px;
-  outline: none;
-  cursor: pointer;
-  transition: all 0.2s;
-
-  /* Para quitar el estilo por defecto del navegador */
-  appearance: none;
   -webkit-appearance: none;
-  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238edfae' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+  padding-right: 36px;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B6767' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
   background-repeat: no-repeat;
-  background-position: right 10px center;
+  background-position: right 14px center;
   background-size: 16px;
 }
 
-.filter-select option {
-  background-color: white;
-  /* Fondo blanco limpio */
-  color: #0D2B1D;
-  /* Texto VERDE OSCURO (Tu color corporativo) */
-  font-weight: 500;
-  padding: 10px;
+select.sidebar-input option { background-color: var(--bg); color: var(--text); }
+
+:root[data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); opacity: .7; }
+input[type="date"]::-webkit-calendar-picker-indicator { cursor: pointer; }
+
+/* ───── ETIQUETAS (badges) ───── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 10px;
+  border-radius: var(--iz-r-pill);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  white-space: nowrap;
 }
 
-.filter-select:hover {
-  border-color: var(--brand-light);
-  background-color: rgba(255, 255, 255, 0.1);
+.badge.urgent {
+  color: var(--error);
+  border-color: var(--error);
+  background: var(--error-soft);
 }
 
-.filter-select:focus {
-  border-color: var(--brand-accent);
+.badge.urgent::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
 }
 
-.chat-header h2 {
+/* Derivación ya cerrada por el agente */
+.badge.resolved {
+  color: var(--accent-text);
+  border-color: var(--accent);
+  background: var(--selected);
+}
+
+/* ───── ESTADOS (carga / error / vacío) ───── */
+.list-state {
+  padding: 36px 20px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.list-state p { margin: 0; }
+.list-error { color: var(--error); }
+
+.link-btn {
+  background: none;
+  border: none;
+  color: var(--text);
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 0;
+}
+
+.spinner {
+  width: 26px;
+  height: 26px;
+  border: 3px solid var(--line);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Resaltado del término buscado */
+mark.hl {
+  background: var(--mark);
+  color: inherit;
+  padding: 0 1px;
+  border-radius: 3px;
+}
+
+/* ───── VISOR DE CHAT (panel derecho) ───── */
+.chat-viewer {
+  background: var(--bg-soft);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  width: 100%;
+  min-width: 0;
+  position: relative;
+}
+
+.chat-viewer.is-empty {
+  justify-content: center;
+  align-items: center;
+}
+
+.chat-header {
+  padding: 12px 24px;
+  min-height: 60px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.chat-header-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.session-id {
   margin: 0;
-  font-size: 14px;
-  font-family: monospace;
-  color: #64748b;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
+.header-count {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.copy-id-btn { width: 32px; height: 32px; }
+.copy-id-btn .icon { font-size: 18px; }
+
+/* Botón de volver (solo en móvil) */
+.back-button { display: none; }
+
+/* Correo del cliente y estado del aviso, bajo la cabecera del chat */
+.email-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 9px 24px;
+  font-size: 13px;
+  background: var(--bg);
+  color: var(--text);
+  border-bottom: 1px solid var(--line);
+}
+
+.email-bar span { display: inline-flex; align-items: center; gap: 6px; }
+.email-bar .icon { font-size: 18px; color: var(--muted); }
+.email-bar a { color: inherit; font-weight: 700; }
+
+.email-bar.warning { background: var(--warning-soft); color: var(--warning); }
+.email-bar.warning .icon { color: currentColor; }
+.email-bar.error { background: var(--error-soft); color: var(--error); }
+.email-bar.error .icon { color: currentColor; }
+
+/* Mensajes */
 .messages-container {
   padding: 24px;
   overflow-y: auto;
-  /* Scroll vertical */
   overflow-x: hidden;
-  /* Prohibido scroll horizontal */
   flex: 1;
   display: flex;
   flex-direction: column;
   gap: 12px;
   width: 100%;
-  /* Que ocupe todo el ancho disponible */
 }
 
 .empty {
-  color: #999;
+  color: var(--muted);
   font-size: 14px;
 }
+
+.message {
+  display: flex;
+  width: 100%;
+}
+
+.message.user { justify-content: flex-end; }
+
+.bubble {
+  max-width: 65%;
+  min-width: 80px;
+  padding: 12px 16px;
+  border-radius: 20px;
+  font-size: 15px;
+  line-height: 1.5;
+  position: relative;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Burbuja del cliente: lima, como en el widget */
+.message.user .bubble {
+  background: var(--fill);
+  color: var(--on-fill);
+  border-bottom-right-radius: 6px;
+}
+
+/* Burbuja del bot */
+.message.assistant .bubble {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-bottom-left-radius: 6px;
+}
+
+/* Respuesta escrita por un agente humano */
+.bubble.agent-bubble { border-left: 3px solid var(--accent); }
+
+.agent-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: var(--accent-text);
+  margin-bottom: 4px;
+}
+
+.message-text { margin-bottom: 2px; }
+
+.message-text.clamped {
+  max-height: 140px;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, black 65%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 65%, transparent 100%);
+}
+
+.expand-toggle {
+  background: none;
+  border: none;
+  color: inherit;
+  opacity: .75;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 4px 0 2px;
+  align-self: flex-start;
+}
+
+.expand-toggle:hover { opacity: 1; }
+
+.message-time {
+  font-size: 10px;
+  align-self: flex-end;
+  margin-top: 2px;
+  line-height: 1;
+  opacity: .7;
+}
+
+.message.assistant .bubble a { color: var(--text); font-weight: 700; text-decoration-color: var(--accent); }
+.message.user .bubble a { color: inherit; font-weight: 700; }
+
+/* Productos mostrados por el bot */
+.product-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.product-chip {
+  border: 1px solid var(--line);
+  color: var(--muted);
+  border-radius: var(--iz-r-pill);
+  padding: 2px 10px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* Separador de fechas */
+.date-separator {
+  display: flex;
+  justify-content: center;
+  margin: 16px 0 8px;
+  width: 100%;
+}
+
+.date-separator span {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--muted);
+  padding: 3px 14px;
+  border-radius: var(--iz-r-pill);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.date-separator span::first-letter { text-transform: uppercase; }
+
+/* Nota cuando el agente devuelve la conversación al bot */
+.handoff-close-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px auto;
+  width: fit-content;
+  max-width: 100%;
+  padding: 5px 14px;
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+  border: 1px dashed var(--line);
+  border-radius: var(--iz-r-pill);
+}
+
+.handoff-close-note .icon { font-size: 16px; }
+
+/* Estados en el visor */
+.viewer-state {
+  margin: auto;
+  text-align: center;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.viewer-state p { margin: 0; }
+.viewer-error { color: var(--error); }
+
+/* Botón "ir al último mensaje" */
+.jump-to-bottom {
+  position: absolute;
+  bottom: 120px;
+  right: 24px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 15;
+  transition: border-color .15s;
+}
+
+.jump-to-bottom:hover { border-color: var(--text); }
 
 /* ───── CAJA DE RESPUESTA DEL AGENTE ───── */
 .reply-box {
   padding: 12px 24px 16px;
-  border-top: 1px solid #e5e5e5;
-  background: var(--chat-header-bg);
+  border-top: 1px solid var(--line);
+  background: var(--bg);
   flex-shrink: 0;
 }
 
@@ -610,554 +821,193 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .reply-input {
   flex: 1;
   resize: none;
-  max-height: 120px;
-  padding: 10px 14px;
-  border-radius: 10px;
-  border: 1px solid #dcdfe3;
-  font-family: inherit;
+  max-height: 140px;
+  padding: 11px 18px;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  background: var(--bg-soft);
+  color: var(--text);
   font-size: 14px;
   line-height: 1.4;
   outline: none;
-  transition: border-color 0.2s;
+  transition: border-color .15s;
 }
 
-.reply-input:focus {
-  border-color: var(--brand-accent);
-}
+:root[data-theme="dark"] .reply-input { background: var(--surface); }
+.reply-input::placeholder { color: var(--muted); }
+.reply-input:focus { border-color: var(--accent); }
 
-.reply-send-btn {
-  padding: 10px 18px;
-  border-radius: 10px;
-  border: none;
-  background: var(--brand-dark);
-  color: white;
+/* Botón principal de la guía: píldora lima, texto tinta en mayúsculas */
+.reply-send-btn,
+.login-button {
+  padding: 12px 22px;
+  border-radius: var(--iz-r-pill);
+  border: 1px solid var(--fill);
+  background: var(--fill);
+  color: var(--on-fill);
   font-size: 13px;
   font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
   cursor: pointer;
-  font-family: inherit;
-  transition: opacity 0.2s;
+  transition: background .15s;
 }
 
-.reply-send-btn:hover:not(:disabled) {
-  opacity: 0.85;
-}
+.reply-send-btn:hover:not(:disabled),
+.login-button:hover:not(:disabled) { background: var(--fill-hover); }
 
-.reply-send-btn:disabled {
-  opacity: 0.4;
+.reply-send-btn:disabled,
+.login-button:disabled {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--muted);
   cursor: not-allowed;
 }
 
 .reply-error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   margin: 0 0 8px;
-  font-size: 12px;
-  color: var(--badge-urgent-text);
+  font-size: 13px;
+  color: var(--error);
 }
 
+/* Botón secundario: borde fino, relleno al pasar el ratón */
 .close-handoff-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   width: 100%;
   margin-bottom: 10px;
-  padding: 8px;
-  border-radius: 8px;
-  border: 1px solid var(--brand-accent);
-  background: rgba(46, 204, 113, 0.08);
-  color: var(--brand-dark);
+  padding: 9px;
+  border-radius: var(--iz-r-pill);
+  border: 1px solid var(--text);
+  background: transparent;
+  color: var(--text);
   font-size: 12px;
   font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
   cursor: pointer;
-  font-family: inherit;
-  transition: background 0.2s;
+  transition: background .15s, color .15s;
 }
 
-.close-handoff-btn:hover:not(:disabled) {
-  background: rgba(46, 204, 113, 0.18);
-}
+.close-handoff-btn .icon { font-size: 18px; }
+.close-handoff-btn:hover:not(:disabled) { background: var(--text); color: var(--bg); }
+.close-handoff-btn:disabled { opacity: .5; cursor: not-allowed; }
 
-.close-handoff-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-/* Nota de sistema cuando se devuelve la conversación del agente al bot */
-.handoff-close-note {
+/* ───── LOGIN ───── */
+.auth-loading {
+  height: 100vh;
   display: flex;
+  align-items: center;
   justify-content: center;
-  margin: 8px auto;
-  font-size: 11px;
-  color: #8a8a8a;
-  text-align: center;
-  padding: 6px 14px;
-  background: rgba(0, 0, 0, 0.04);
-  border-radius: 12px;
-  width: fit-content;
+  background: var(--bg);
+  color: var(--muted);
 }
 
-/* ───── MENSAJES (Estilo Burbujas Widget) ───── */
-.message {
+.login-screen {
+  height: 100vh;
+  width: 100vw;
   display: flex;
-  width: 100%;
-}
-
-.message.user {
-  justify-content: flex-end;
-}
-
-.bubble {
-  max-width: 65%;
-  padding: 12px 16px;
-  border-radius: 18px;
-  font-size: 14px;
-  line-height: 1.4;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: var(--bg-soft);
   position: relative;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-  overflow-wrap: break-word;
-  word-wrap: break-word;
-  word-break: break-word;
-  display:flex;
-  flex-direction:column;
-  min-width:80px;
-}
-.message-text {
-    margin-bottom: 2px; /* Un pelín de espacio antes de la hora */
 }
 
-/* Burbuja de una respuesta escrita por un agente humano, no por el bot */
-.bubble.agent-bubble {
-  border-left: 3px solid var(--brand-accent);
-}
-
-.agent-label {
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--brand-accent);
-  margin-bottom: 4px;
-}
-
-/* Estilo de la hora */
-.message-time {
-    font-size: 10px;      /* Texto pequeñito */
-    align-self: flex-end; /* Alineado a la derecha */
-    margin-top: 2px;
-    line-height: 1;
-}
-/* --- SEPARADOR DE FECHAS --- */
-.date-separator {
-  display: flex;
-  justify-content: center;
-  margin: 20px 0 15px 0; /* Espacio arriba y abajo */
-  width: 100%;
-}
-
-.date-separator span {
-  background-color: #e1e8ed; /* Gris muy suave */
-  color: #5b7083;            /* Texto gris oscuro */
-  padding: 4px 12px;
-  border-radius: 12px;       /* Forma de pastilla */
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: capitalize;
-  box-shadow: 0 1px 1px rgba(0,0,0,0.05);
-}
-/* Color de hora en mensaje USUARIO (Fondo verde oscuro) */
-.message.user .message-time {
-    color: rgba(255, 255, 255, 0.6); /* Blanco semitransparente */
-}
-
-/* Color de hora en mensaje ASISTENTE (Fondo blanco) */
-.message.assistant .message-time {
-    color: #9ca3af; /* Gris suave */
-}
-/* Burbuja Usuario (Agente o Cliente externo) */
-.message.user .bubble {
-  background: var(--msg-user-bg);
-  /* Verde oscuro #0D2B1D */
-  color: var(--msg-user-text);
-  border-bottom-right-radius: 4px;
-}
-
-/* Burbuja Asistente/Bot */
-.message.assistant .bubble {
-  background: var(--msg-bot-bg);
-  /* Blanco */
-  color: var(--msg-bot-text);
-  border-bottom-left-radius: 4px;
-  border: 1px solid #e5e5e5;
-}
-
-/* ───── BADGES ───── */
-.badge {
-  padding: 3px 8px;
-  border-radius: 6px;
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.badge.general {
-  background: var(--badge-general-bg);
-  color: var(--badge-general-text);
-  border: 1px solid var(--sidebar-muted);
-}
-
-.badge.urgent {
-  background: var(--badge-urgent-bg);
-  color: var(--badge-urgent-text);
-  border: 1px solid rgba(239, 68, 68, 0.3);
-}
-
-/* Derivación ya cerrada por el agente: mismo verde de marca, sin urgencia */
-.badge.resolved {
-  background: rgba(46, 204, 113, 0.12);
-  color: #16a34a;
-  border: 1px solid rgba(46, 204, 113, 0.3);
-}
-
-/* ───── BOTÓN COPIAR ID DE SESIÓN ───── */
-.copy-id-btn {
-  background: none;
-  border: none;
-  color: #64748b;
-  font-size: 14px;
-  cursor: pointer;
-  padding: 2px 6px;
-  border-radius: 4px;
-  line-height: 1;
-  transition: background 0.15s, color 0.15s;
-}
-
-.copy-id-btn:hover {
-  background: rgba(0, 0, 0, 0.06);
-  color: var(--brand-dark);
-}
-
-/* ───── MENSAJES LARGOS COLAPSADOS ───── */
-.message-text.clamped {
-  max-height: 140px;
-  overflow: hidden;
-  mask-image: linear-gradient(to bottom, black 65%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to bottom, black 65%, transparent 100%);
-}
-
-.expand-toggle {
-  background: none;
-  border: none;
-  color: inherit;
-  opacity: 0.75;
-  font-size: 12px;
-  font-weight: 600;
-  text-decoration: underline;
-  cursor: pointer;
-  padding: 4px 0 2px;
-  font-family: inherit;
-  align-self: flex-start;
-}
-
-.expand-toggle:hover {
-  opacity: 1;
-}
-
-/* ───── BOTÓN FLOTANTE "IR AL ÚLTIMO MENSAJE" ───── */
-.jump-to-bottom {
+.login-theme-toggle {
   position: absolute;
-  bottom: 24px;
-  right: 24px;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: none;
-  background: var(--brand-dark);
-  color: white;
-  font-size: 18px;
-  cursor: pointer;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 15;
-  transition: transform 0.15s;
+  top: 16px;
+  right: 16px;
 }
 
-.jump-to-bottom:hover {
-  transform: translateY(-2px);
-}
-
-
-/* =========================================
-   📱 RESPONSIVE MÓVIL (MEDIA QUERIES)
-   ========================================= */
-
-/* Botón de volver (Solo visible en móvil) */
-.back-button {
-  display: none;
-  /* Oculto en escritorio */
-  background: none;
-  border: none;
-  color: var(--brand-dark);
-  font-size: 24px;
-  cursor: pointer;
-  padding: 0 10px 0 0;
-  margin-right: 8px;
-  align-items: center;
-  justify-content: center;
-}
-
-@media (max-width: 768px) {
-
-  /* 1. El layout deja de ser Grid y pasa a ser un bloque relativo */
-  .layout {
-    display: block;
-    position: relative;
-    overflow: hidden;
-    /* Importante para que no haya scroll horizontal */
-  }
-
-  /* 2. La lista ocupa toda la pantalla por defecto */
-  .chat-list {
-    width: 100%;
-    height: 100%;
-    border-right: none;
-    z-index: 1;
-  }
-
-  /* 3. El visor de chat se convierte en una capa flotante */
-  .chat-viewer {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 50;
-    /* Por encima de la lista */
-
-    /* TRUCO: Lo sacamos de la pantalla a la derecha inicialmente */
-    transform: translateX(100%);
-    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    /* Animación suave estilo iOS */
-  }
-
-  /* 4. Clase mágica para mostrar el chat cuando esté activo */
-  .chat-viewer.mobile-open {
-    transform: translateX(0);
-    /* Lo deslizamos a la vista */
-  }
-
-  /* 5. Ajustes visuales para móvil */
-  .back-button {
-    display: flex;
-    /* Ahora sí mostramos la flecha */
-  }
-
-  .bubble {
-    max-width: 85%;
-    /* Las burbujas aprovechan más ancho en móvil */
-  }
-
-  .chat-header {
-    padding: 12px 16px;
-    /* Header un poco más compacto */
-  }
-
-  /* Quitamos el hover en móvil porque se queda "pegado" al tocar */
-  .chat-item:hover {
-    background: transparent;
-  }
-
-  .chat-item.active {
-    background: var(--brand-hover);
-    /* Solo mantenemos el activo */
-  }
-
-}
-
-/* =========================================
-   ✨ MEJORAS: STATS, ESTADOS, CHIPS, RESALTADO
-   ========================================= */
-
-/* --- Panel de estadísticas en la cabecera de la lista --- */
-.stats-bar {
-  display: flex;
-  gap: 8px;
-  margin-top: 4px;
-}
-
-.stat {
-  flex: 1;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--sidebar-border);
-  border-radius: 8px;
-  padding: 8px 6px;
-  text-align: center;
+.login-card {
+  width: 100%;
+  max-width: 360px;
+  padding: 40px 32px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--iz-r-card);
   display: flex;
   flex-direction: column;
-  gap: 2px;
-}
-
-.stat-num {
-  font-size: 18px;
-  font-weight: 700;
-  color: #ffffff;
-  line-height: 1;
-}
-
-.stat-label {
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--sidebar-muted);
-}
-
-.stat-alert .stat-num {
-  color: #ff6b6b;
-}
-
-.stat-alert {
-  border-color: rgba(239, 68, 68, 0.4);
-  background: rgba(239, 68, 68, 0.08);
-}
-
-/* --- Meta de la lista: contador de mensajes --- */
-.chat-meta .meta-right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.msg-count {
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--sidebar-muted);
-  padding: 1px 6px;
-  border-radius: 10px;
-  font-size: 10px;
-  white-space: nowrap;
-}
-
-/* --- Resaltado de término buscado --- */
-mark.hl {
-  background: #ffe58a;
-  color: #5b4500;
-  padding: 0 1px;
-  border-radius: 2px;
-}
-
-/* --- Estados de carga / error / vacío (lista) --- */
-.list-state {
-  padding: 36px 20px;
-  text-align: center;
-  color: var(--sidebar-muted);
-  font-size: 13px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-}
-
-.list-error {
-  color: #ffb4b4;
-}
-
-.empty-state {
-  opacity: 0.85;
-}
-
-.link-btn {
-  background: none;
-  border: none;
-  color: #ffffff;
-  text-decoration: underline;
-  cursor: pointer;
-  font-size: 13px;
-  padding: 0;
-}
-
-/* --- Estados en el visor --- */
-.viewer-state {
-  margin: auto;
-  text-align: center;
-  color: #64748b;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-}
-
-.viewer-error {
-  color: #c0392b;
-}
-
-.header-count {
-  font-size: 12px;
-  color: #94a3b8;
-  white-space: nowrap;
-}
-
-/* --- Spinner --- */
-.spinner {
-  width: 26px;
-  height: 26px;
-  border: 3px solid rgba(142, 223, 174, 0.25);
-  border-top-color: var(--brand-accent);
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-}
-
-.viewer-state .spinner {
-  border-color: rgba(13, 43, 29, 0.15);
-  border-top-color: var(--brand-dark);
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
-/* --- Chips de productos mostrados por el bot --- */
-.product-chips {
-  display: flex;
-  flex-wrap: wrap;
   gap: 6px;
-  margin-top: 8px;
+  text-align: center;
 }
 
-.product-chip {
-  background: rgba(46, 204, 113, 0.12);
-  color: #1a7a47;
-  border: 1px solid rgba(46, 204, 113, 0.35);
-  border-radius: 12px;
-  padding: 2px 10px;
-  font-size: 11px;
-  font-weight: 600;
+.login-eyebrow {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
-/* Los enlaces dentro de las burbujas heredan un color legible */
-.message.assistant .bubble a { color: #0066cc; }
-.message.user .bubble a { color: #bfe9cf; }
-
-/* Foco accesible para los items de la lista */
-.chat-item:focus-visible {
-  outline: 2px solid var(--brand-accent);
-  outline-offset: -2px;
+.login-title {
+  margin: 4px 0 2px;
+  font-family: var(--iz-display);
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  color: var(--text);
 }
+
+.login-subtitle {
+  margin: 0 0 18px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.login-input {
+  width: 100%;
+  padding: 12px 18px;
+  border-radius: var(--iz-r-pill);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-family: var(--iz-num);
+  font-size: 16px;
+  letter-spacing: .2em;
+  text-align: center;
+  outline: none;
+  transition: border-color .15s;
+}
+
+.login-input::placeholder { letter-spacing: .08em; color: var(--muted); font-family: var(--iz-body); }
+.login-input:focus { border-color: var(--accent); }
+
+.login-error {
+  color: var(--error);
+  font-size: 13px;
+  margin: 10px 0 0;
+}
+
+.login-button { margin-top: 14px; padding: 14px; }
 
 /* =========================================
    📊 PESTAÑA DE ESTADÍSTICAS
    ========================================= */
-
 .stats-page {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
   height: 100%;
-  background: var(--chat-bg);
+  background: var(--bg-soft);
   overflow: hidden;
 }
 
 .stats-title {
   margin: 0;
-  font-size: 16px;
+  font-family: var(--iz-display);
+  font-size: 20px;
   font-weight: 700;
-  color: var(--text-dark);
+  letter-spacing: -.01em;
+  color: var(--text);
 }
 
 .stats-body {
@@ -1166,59 +1016,44 @@ mark.hl {
   padding: 24px;
 }
 
-/* Los estados de carga/error viven en la superficie clara del panel, no en
-   la oscura del sidebar, así que ajustamos el contraste de .list-state. */
-.stats-body .list-state {
-  color: #6b7280;
-}
-
-.stats-body .list-error {
-  color: #c0392b;
-}
-
-.stats-body .spinner {
-  border-color: rgba(13, 43, 29, 0.12);
-  border-top-color: var(--brand-dark);
-}
-
-/* --- Fila de KPIs --- */
 .stats-kpis {
   display: flex;
   flex-wrap: wrap;
   gap: 14px;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 
 .kpi-tile {
   flex: 1 1 180px;
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  padding: 16px 18px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--iz-r-card);
+  padding: 20px 22px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  gap: 6px;
 }
 
+:root[data-theme="dark"] .kpi-tile,
+:root[data-theme="dark"] .stats-card { background: var(--surface); }
+
 .kpi-value {
-  font-size: 26px;
-  font-weight: 700;
-  color: var(--text-dark);
+  font-size: 30px;
+  font-weight: 600;
+  color: var(--text);
   line-height: 1.1;
 }
 
 .kpi-label {
-  font-size: 12px;
-  color: #6b7280;
-  font-weight: 500;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
-.kpi-alert .kpi-value {
-  color: #ef4444;
-}
+.kpi-alert .kpi-value { color: var(--error); }
 
-/* --- Grid de tarjetas con gráficas --- */
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
@@ -1226,13 +1061,13 @@ mark.hl {
 }
 
 .stats-card {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  padding: 18px 20px 8px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--iz-r-card);
+  padding: 22px 24px 10px;
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .stats-card-header {
@@ -1240,58 +1075,57 @@ mark.hl {
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 .stats-card-title {
   margin: 0;
-  font-size: 14px;
+  font-family: var(--iz-display);
+  font-size: 16px;
   font-weight: 700;
-  color: var(--text-dark);
+  color: var(--text);
 }
 
 .stats-card-subtitle {
-  margin: 2px 0 0;
-  font-size: 12px;
-  color: #94a3b8;
+  margin: 3px 0 0;
+  font-size: 13px;
+  color: var(--muted);
 }
 
 .table-toggle-btn {
   flex-shrink: 0;
-  background: #f3f4f6;
-  border: 1px solid #e5e7eb;
-  border-radius: 999px;
-  color: #4b5563;
-  font-family: inherit;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: var(--iz-r-pill);
+  color: var(--text);
   font-size: 11px;
-  font-weight: 600;
-  padding: 5px 12px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  padding: 6px 14px;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: border-color .15s;
 }
 
-.table-toggle-btn:hover {
-  background: #e5e7eb;
-  border-color: transparent;
-}
+.table-toggle-btn:hover { border-color: var(--text); }
 
 .stats-empty {
-  color: #94a3b8;
+  color: var(--muted);
   font-size: 13px;
   padding: 32px 0;
   text-align: center;
 }
 
-/* --- Tooltip compartido por todas las gráficas Recharts --- */
+/* Tooltip compartido por las gráficas */
 .chart-tooltip {
   display: flex;
   align-items: center;
   gap: 7px;
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  padding: 6px 10px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: var(--iz-r-box);
+  padding: 6px 12px;
   font-size: 12px;
   white-space: nowrap;
 }
@@ -1303,16 +1137,10 @@ mark.hl {
   flex-shrink: 0;
 }
 
-.chart-tooltip-value {
-  font-weight: 700;
-  color: var(--text-dark);
-}
+.chart-tooltip-value { font-family: var(--iz-num); font-weight: 600; }
+.chart-tooltip-label { color: var(--muted); }
 
-.chart-tooltip-label {
-  color: #6b7280;
-}
-
-/* --- Tabla "gemela" de cada gráfica --- */
+/* Tabla "gemela" de cada gráfica */
 .stats-table-wrap {
   max-height: 260px;
   overflow-y: auto;
@@ -1322,44 +1150,44 @@ mark.hl {
 .stats-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .stats-table th {
   position: sticky;
   top: 0;
-  background: #ffffff;
+  background: var(--bg);
   text-align: left;
-  color: #94a3b8;
-  font-weight: 600;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
   padding: 6px 4px;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--line);
 }
 
+:root[data-theme="dark"] .stats-table th { background: #2a2727; }
+
 .stats-table td {
-  padding: 6px 4px;
-  color: var(--text-dark);
-  border-bottom: 1px solid #f3f4f6;
+  padding: 7px 4px;
+  color: var(--text);
+  border-bottom: 1px solid var(--line);
 }
 
 .stats-table td:last-child,
-.stats-table th:last-child {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
+.stats-table th:last-child { text-align: right; }
 
-/* --- Panel de valoración Sí/No --- */
-.feedback-panel {
-  padding: 8px 0 16px;
-}
+/* Valoración Sí / No */
+.feedback-panel { padding: 8px 0 16px; }
 
 .feedback-legend {
   display: flex;
   flex-wrap: wrap;
   gap: 16px;
   margin-bottom: 12px;
-  font-size: 12px;
-  color: #4b5563;
+  font-size: 13px;
+  color: var(--muted);
 }
 
 .feedback-legend-item {
@@ -1382,44 +1210,71 @@ mark.hl {
   width: 100%;
 }
 
-.ratio-seg {
-  transition: opacity 0.15s;
-}
-
-.ratio-seg:hover {
-  opacity: 0.85;
-}
-
-.ratio-yes {
-  background: #2ecc71;
-  border-radius: 6px 0 0 6px;
-}
-
-.ratio-no {
-  background: #ef4444;
-  border-radius: 0 6px 6px 0;
-}
-
-.ratio-yes:only-child,
-.ratio-no:only-child {
-  border-radius: 6px;
-}
+.ratio-seg { transition: opacity .15s; }
+.ratio-seg:hover { opacity: .85; }
+.ratio-yes { border-radius: var(--iz-r-pill) 0 0 var(--iz-r-pill); }
+.ratio-no { border-radius: 0 var(--iz-r-pill) var(--iz-r-pill) 0; }
+.ratio-yes:only-child, .ratio-no:only-child { border-radius: var(--iz-r-pill); }
 
 .feedback-total {
   margin-top: 10px;
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--muted);
 }
 
+/* =========================================
+   📱 MÓVIL (breakpoint de la guía: 767 px)
+   ========================================= */
 @media (max-width: 900px) {
-  .stats-grid {
-    grid-template-columns: 1fr;
-  }
+  .stats-grid { grid-template-columns: 1fr; }
 }
 
-@media (max-width: 768px) {
-  .stats-body {
-    padding: 16px;
+@media (max-width: 767px) {
+  .layout {
+    display: block;
+    position: relative;
+    overflow: hidden;
   }
+
+  .chat-list {
+    width: 100%;
+    height: 100%;
+    border-right: none;
+  }
+
+  /* El visor es una capa que entra desde la derecha al abrir un chat */
+  .chat-viewer {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    transform: translateX(100%);
+    transition: transform .3s cubic-bezier(.4, 0, .2, 1);
+  }
+
+  .chat-viewer.mobile-open { transform: translateX(0); }
+
+  .back-button { display: inline-flex; }
+
+  .chat-header { padding: 10px 12px; }
+  .email-bar { padding: 8px 16px; }
+  .messages-container { padding: 16px; }
+  .reply-box { padding: 10px 12px 14px; }
+  .bubble { max-width: 88%; }
+
+  /* Sin hover en móvil: se queda "pegado" al tocar */
+  .chat-item:hover { background: transparent; }
+  .chat-item.active { background: var(--selected); }
+
+  .app-tab { padding: 12px 10px 9px; }
+
+  .stats-body { padding: 16px; }
+  .stats-grid { grid-template-columns: minmax(0, 1fr); }
+  .stats-card { padding: 18px 16px 8px; }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}

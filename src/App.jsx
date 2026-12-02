@@ -4,7 +4,7 @@ import ChatViewer from './ChatViewer'
 import Login from './Login'
 import StatsPage from './StatsPage'
 import { supabase, supabaseConfigError } from './supabaseClient'
-import './App.css' // Asegúrate de importar tu CSS
+import { Icon, ThemeToggle } from './theme'
 
 export default function App() {
   // Enlace directo desde el email de aviso: ?session=<id> abre ese chat ya
@@ -54,23 +54,29 @@ export default function App() {
           className={`app-tab ${view === 'inbox' ? 'active' : ''}`}
           onClick={() => setView('inbox')}
         >
-          💬 Bandeja de entrada
+          <Icon name="forum" />
+          <span className="app-tab-label">Bandeja</span>
         </button>
         <button
           type="button"
           className={`app-tab ${view === 'stats' ? 'active' : ''}`}
           onClick={() => setView('stats')}
         >
-          📊 Estadísticas
+          <Icon name="bar_chart" />
+          <span className="app-tab-label">Estadísticas</span>
         </button>
-        <button
-          type="button"
-          className="sign-out-btn app-tabs-signout"
-          onClick={() => supabase.auth.signOut()}
-          title="Cerrar sesión"
-        >
-          ⏻
-        </button>
+        <div className="app-tabs-actions">
+          <ThemeToggle />
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={() => supabase.auth.signOut()}
+            title="Cerrar sesión"
+            aria-label="Cerrar sesión"
+          >
+            <Icon name="logout" />
+          </button>
+        </div>
       </div>
 
       <div className="app-body">

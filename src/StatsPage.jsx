@@ -5,21 +5,23 @@ import {
 } from 'recharts'
 import { useSessions } from './useSessions'
 import { computeStats, FEEDBACK_YES, FEEDBACK_NO } from './stats'
+import { useTheme } from './theme'
 
-// Un único hue de marca para todas las gráficas de una sola serie (magnitud /
+// Un único color de marca para todas las gráficas de una sola serie (magnitud /
 // tendencia): la identidad ya la da el eje, así que el color no necesita
 // distinguir nada más. El rojo solo se usa para el "No" del feedback, que es
-// una señal de estado (bien/mal), no una serie más.
-const GREEN = '#2ecc71'
-const RED = '#ef4444'
-const INK = '#27332c'
-const MUTED = '#7c8a80'
-const GRID = '#e7ece8'
+// una señal de estado (bien/mal), no una serie más. Colores de la guía de marca:
+// lima oscuro sobre blanco y lima sobre #211F1F.
+const PALETTES = {
+  light: { accent: '#7E8F34', error: '#b91c1c', ink: '#211F1F', muted: '#6B6767', grid: 'rgba(33,31,31,.12)', dotRing: '#FFFFFF', hover: 'rgba(33,31,31,.05)' },
+  dark: { accent: '#C3DB5B', error: '#ff8a80', ink: '#F1EDE6', muted: 'rgba(241,237,230,.64)', grid: 'rgba(241,237,230,.14)', dotRing: '#211F1F', hover: 'rgba(241,237,230,.06)' }
+}
+const NUM_FONT = "'Poppins', 'Helvetica Neue', Helvetica, Arial, sans-serif"
 
 const numberFmt = new Intl.NumberFormat('es-ES')
 const fmt = (n) => numberFmt.format(n)
 
-function ChartTooltip({ active, payload, label, swatch = GREEN }) {
+function ChartTooltip({ active, payload, label, swatch }) {
   if (!active || !payload || !payload.length) return null
   const point = payload[0].payload
   const value = payload[0].value
@@ -80,7 +82,8 @@ function KpiTile({ value, label, alert }) {
 // Gráfica de tendencia (día de semana / hora / mes): área + línea suave de
 // una sola serie, con el pico marcado y etiquetado (el resto de puntos no
 // llevan número encima para no saturar).
-function TrendChart({ data, xKey, labelKey = 'label' }) {
+function TrendChart({ data, xKey, colors }) {
+  const C = colors
   const peak = useMemo(() => {
     if (data.length === 0) return null
     return data.reduce((max, d) => (d.count > max.count ? d : max), data[0])
@@ -88,40 +91,40 @@ function TrendChart({ data, xKey, labelKey = 'label' }) {
 
   return (
     <ResponsiveContainer width="100%" height={220}>
-      <AreaChart data={data} margin={{ top: 16, right: 12, bottom: 0, left: 0 }}>
+      <AreaChart data={data} margin={{ top: 24, right: 12, bottom: 0, left: 0 }}>
         <defs>
           <linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={GREEN} stopOpacity={0.22} />
-            <stop offset="100%" stopColor={GREEN} stopOpacity={0.02} />
+            <stop offset="0%" stopColor={C.accent} stopOpacity={0.22} />
+            <stop offset="100%" stopColor={C.accent} stopOpacity={0.02} />
           </linearGradient>
         </defs>
-        <CartesianGrid strokeDasharray="0" vertical={false} stroke={GRID} />
+        <CartesianGrid strokeDasharray="0" vertical={false} stroke={C.grid} />
         <XAxis
           dataKey={xKey}
-          tick={{ fontSize: 11, fill: MUTED }}
-          axisLine={{ stroke: GRID }}
+          tick={{ fontSize: 11, fill: C.muted, fontFamily: NUM_FONT }}
+          axisLine={{ stroke: C.grid }}
           tickLine={false}
           interval="preserveStartEnd"
         />
         <YAxis
-          tick={{ fontSize: 11, fill: MUTED }}
+          tick={{ fontSize: 11, fill: C.muted, fontFamily: NUM_FONT }}
           axisLine={false}
           tickLine={false}
           width={38}
           allowDecimals={false}
         />
         <Tooltip
-          cursor={{ stroke: '#c3cbc5', strokeWidth: 1 }}
-          content={<ChartTooltip />}
+          cursor={{ stroke: C.grid, strokeWidth: 1 }}
+          content={<ChartTooltip swatch={C.accent} />}
         />
         <Area
           type="monotone"
           dataKey="count"
-          stroke={GREEN}
+          stroke={C.accent}
           strokeWidth={2}
           fill="url(#trendFill)"
           dot={false}
-          activeDot={{ r: 5, fill: GREEN, stroke: '#fff', strokeWidth: 2 }}
+          activeDot={{ r: 5, fill: C.accent, stroke: C.dotRing, strokeWidth: 2 }}
           isAnimationActive={false}
         />
         {peak && peak.count > 0 && (
@@ -129,10 +132,10 @@ function TrendChart({ data, xKey, labelKey = 'label' }) {
             x={peak[xKey]}
             y={peak.count}
             r={5}
-            fill={GREEN}
-            stroke="#fff"
+            fill={C.accent}
+            stroke={C.dotRing}
             strokeWidth={2}
-            label={{ value: fmt(peak.count), position: 'top', fontSize: 11, fontWeight: 700, fill: INK }}
+            label={{ value: fmt(peak.count), position: 'top', fontSize: 11, fontWeight: 600, fill: C.ink, fontFamily: NUM_FONT }}
           />
         )}
       </AreaChart>
@@ -143,6 +146,8 @@ function TrendChart({ data, xKey, labelKey = 'label' }) {
 export default function StatsPage() {
   const { sessions, loading, error } = useSessions()
   const stats = useMemo(() => computeStats(sessions), [sessions])
+  const { theme } = useTheme()
+  const C = PALETTES[theme] || PALETTES.light
 
   const totalFeedback = stats.feedback.yes + stats.feedback.no
   const pctYes = totalFeedback > 0 ? Math.round((stats.feedback.yes / totalFeedback) * 100) : null
@@ -150,11 +155,11 @@ export default function StatsPage() {
   return (
     <div className="stats-page">
       <div className="chat-header">
-        <h2 className="stats-title">📊 Estadísticas</h2>
+        <h2 className="stats-title">Estadísticas</h2>
       </div>
 
       <div className="stats-body">
-        {error && <div className="list-state list-error"><p>⚠️ {error}</p></div>}
+        {error && <div className="list-state list-error"><p>{error}</p></div>}
 
         {!error && loading && (
           <div className="list-state">
@@ -189,19 +194,19 @@ export default function StatsPage() {
                     margin={{ top: 4, right: 32, bottom: 4, left: 4 }}
                     barCategoryGap={10}
                   >
-                    <CartesianGrid strokeDasharray="0" horizontal={false} stroke={GRID} />
+                    <CartesianGrid strokeDasharray="0" horizontal={false} stroke={C.grid} />
                     <XAxis type="number" hide allowDecimals={false} />
                     <YAxis
                       type="category"
                       dataKey="name"
                       width={170}
-                      tick={{ fontSize: 11, fill: INK }}
+                      tick={{ fontSize: 12, fill: C.ink }}
                       axisLine={false}
                       tickLine={false}
                     />
-                    <Tooltip cursor={{ fill: 'rgba(13,43,29,0.05)' }} content={<ChartTooltip />} />
-                    <Bar dataKey="count" fill={GREEN} radius={[0, 4, 4, 0]} maxBarSize={20} isAnimationActive={false}>
-                      <LabelList dataKey="count" position="right" formatter={fmt} style={{ fill: MUTED, fontSize: 11, fontWeight: 600 }} />
+                    <Tooltip cursor={{ fill: C.hover }} content={<ChartTooltip swatch={C.accent} />} />
+                    <Bar dataKey="count" fill={C.accent} radius={[0, 10, 10, 0]} maxBarSize={20} isAnimationActive={false}>
+                      <LabelList dataKey="count" position="right" formatter={fmt} style={{ fill: C.muted, fontSize: 11, fontWeight: 600, fontFamily: NUM_FONT }} />
                     </Bar>
                   </BarChart>
                 </ResponsiveContainer>
@@ -221,21 +226,21 @@ export default function StatsPage() {
                 ) : (
                   <div className="feedback-panel">
                     <div className="feedback-legend">
-                      <span className="feedback-legend-item"><i style={{ background: GREEN }} /> Sí, gracias ({fmt(stats.feedback.yes)})</span>
-                      <span className="feedback-legend-item"><i style={{ background: RED }} /> No, necesito más ayuda ({fmt(stats.feedback.no)})</span>
+                      <span className="feedback-legend-item"><i style={{ background: C.accent }} /> Sí, gracias ({fmt(stats.feedback.yes)})</span>
+                      <span className="feedback-legend-item"><i style={{ background: C.error }} /> No, necesito más ayuda ({fmt(stats.feedback.no)})</span>
                     </div>
                     <div className="ratio-bar">
                       {stats.feedback.yes > 0 && (
                         <div
                           className="ratio-seg ratio-yes"
-                          style={{ width: `${(stats.feedback.yes / totalFeedback) * 100}%` }}
+                          style={{ width: `${(stats.feedback.yes / totalFeedback) * 100}%`, background: C.accent }}
                           title={`Sí, gracias: ${stats.feedback.yes}`}
                         />
                       )}
                       {stats.feedback.no > 0 && (
                         <div
                           className="ratio-seg ratio-no"
-                          style={{ width: `${(stats.feedback.no / totalFeedback) * 100}%` }}
+                          style={{ width: `${(stats.feedback.no / totalFeedback) * 100}%`, background: C.error }}
                           title={`No, necesito más ayuda: ${stats.feedback.no}`}
                         />
                       )}
@@ -250,7 +255,7 @@ export default function StatsPage() {
                 subtitle="Mensajes de usuarios, hora de Madrid"
                 table={{ labelHeader: 'Día', valueHeader: 'Mensajes', rows: stats.byWeekday.map(d => ({ label: d.label, value: d.count })) }}
               >
-                <TrendChart data={stats.byWeekday} xKey="short" />
+                <TrendChart data={stats.byWeekday} xKey="short" colors={C} />
               </ChartCard>
 
               <ChartCard
@@ -258,7 +263,7 @@ export default function StatsPage() {
                 subtitle="Mensajes de usuarios, hora de Madrid"
                 table={{ labelHeader: 'Hora', valueHeader: 'Mensajes', rows: stats.byHour.map(h => ({ label: h.label, value: h.count })) }}
               >
-                <TrendChart data={stats.byHour} xKey="label" />
+                <TrendChart data={stats.byHour} xKey="label" colors={C} />
               </ChartCard>
 
               <ChartCard
@@ -266,7 +271,7 @@ export default function StatsPage() {
                 subtitle="Mensajes de usuarios, agregados por mes del año"
                 table={{ labelHeader: 'Mes', valueHeader: 'Mensajes', rows: stats.byMonth.map(m => ({ label: m.label, value: m.count })) }}
               >
-                <TrendChart data={stats.byMonth} xKey="short" />
+                <TrendChart data={stats.byMonth} xKey="short" colors={C} />
               </ChartCard>
             </div>
           </>

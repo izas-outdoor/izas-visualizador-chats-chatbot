@@ -6,19 +6,7 @@ import StatsBar from './StatsBar'
 import { isUnread, markSeen } from './unread'
 import { useSessions } from './useSessions'
 import { emailFailed } from './CustomerEmailBar'
-
-// Color estable por categoría (aparte de la urgente, que siempre es roja).
-// Mismo nombre de categoría -> mismo tono siempre, calculado por hash simple.
-function categoryColor(cat) {
-  let hash = 0
-  for (let i = 0; i < cat.length; i++) hash = cat.charCodeAt(i) + ((hash << 5) - hash)
-  const hue = Math.abs(hash) % 360
-  return {
-    background: `hsla(${hue}, 65%, 55%, 0.18)`,
-    color: `hsl(${hue}, 70%, 72%)`,
-    borderColor: `hsla(${hue}, 65%, 55%, 0.4)`
-  }
-}
+import { Icon } from './theme'
 
 export default function ChatList({ onSelect, selectedId, onSignOut }) {
   const { sessions, loading, error, refetch } = useSessions()
@@ -87,14 +75,9 @@ export default function ChatList({ onSelect, selectedId, onSignOut }) {
 
   const getBadgeLabel = (session) => {
     const handoff = getHandoffState(session)
-    if (handoff === 'resuelta') return '✅ Resuelta'
-    if (handoff === 'abierta') return '🔴 Derivación'
+    if (handoff === 'resuelta') return 'Resuelta'
+    if (handoff === 'abierta') return 'Derivación'
     return session.category || 'Sin etiqueta'
-  }
-
-  const getBadgeStyle = (session) => {
-    if (getHandoffState(session)) return undefined
-    return (session.category && !isUrgentCat(session.category)) ? categoryColor(session.category) : undefined
   }
 
   const clearFilters = () => { setSearchTerm(''); setDateFilter(''); setCategoryFilter('ALL'); setUnreadOnly(false) }
@@ -127,7 +110,7 @@ export default function ChatList({ onSelect, selectedId, onSignOut }) {
           </h3>
           {onSignOut && (
             <button type="button" className="sign-out-btn" onClick={onSignOut} title="Cerrar sesión">
-              ⏻
+              <Icon name="logout" />
             </button>
           )}
         </div>
@@ -147,21 +130,22 @@ export default function ChatList({ onSelect, selectedId, onSignOut }) {
             className={`quick-filter-chip urgent ${categoryFilter === 'DERIVACION_HUMANA' ? 'active' : ''}`}
             onClick={toggleDerivacion}
           >
-            🔴 Derivación
+            Derivación
           </button>
           <button
             type="button"
             className={`quick-filter-chip ${unreadOnly ? 'active' : ''}`}
             onClick={toggleUnread}
           >
-            🟢 No leídos
+            No leídos
           </button>
         </div>
 
         <div className="sidebar-controls">
           <input
             type="text"
-            placeholder="🔍 Buscar en chats..."
+            placeholder="Buscar en chats…"
+            aria-label="Buscar en chats"
             className="sidebar-input"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -170,19 +154,21 @@ export default function ChatList({ onSelect, selectedId, onSignOut }) {
           <input
             type="date"
             className="sidebar-input"
+            aria-label="Filtrar por día"
             value={dateFilter}
             onChange={(e) => setDateFilter(e.target.value)}
           />
 
           <select
             className="sidebar-input"
+            aria-label="Filtrar por etiqueta"
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
           >
             <option value="ALL">Todas las etiquetas</option>
             {uniqueCategories.map(cat => (
               <option key={cat} value={cat}>
-                {cat === 'DERIVACION_HUMANA' ? '🔴 Derivación Humana' : cat}
+                {cat === 'DERIVACION_HUMANA' ? 'Derivación humana' : cat}
               </option>
             ))}
           </select>
@@ -192,7 +178,7 @@ export default function ChatList({ onSelect, selectedId, onSignOut }) {
       {/* --- ESTADOS: ERROR / CARGA / VACÍO --- */}
       {error && (
         <div className="list-state list-error">
-          <p>⚠️ {error}</p>
+          <p>{error}</p>
           {!supabaseConfigError && (
             <button className="link-btn" onClick={refetch}>Reintentar</button>
           )}
@@ -228,13 +214,13 @@ export default function ChatList({ onSelect, selectedId, onSignOut }) {
               <div className="chat-id">{highlight(s.session_id, searchTerm)}</div>
               <div className="chat-preview">{highlight(cleanPreview(getLastContent(s.conversation)), searchTerm)}</div>
               <div className="chat-meta">
-                <span className={getBadgeClass(s)} style={getBadgeStyle(s)}>
+                <span className={getBadgeClass(s)}>
                   {getBadgeLabel(s)}
                 </span>
-                {emailFailed(s) && <span className="badge urgent">✉️ Correo no enviado</span>}
+                {emailFailed(s) && <span className="badge urgent">Correo no enviado</span>}
                 <span className="meta-right">
                   <span className="msg-count">{getMessageCount(s.conversation)} msg</span>
-                  <span>{formatSpainTime(s.updated_at)}</span>
+                  <span className="num">{formatSpainTime(s.updated_at)}</span>
                 </span>
               </div>
             </div>

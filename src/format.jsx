@@ -44,7 +44,8 @@ export function splitSystemContext(rawText) {
 // Preview corto y limpio para la lista (sin el ruido del sistema).
 export function cleanPreview(rawText, maxLen = 60) {
   const { text } = splitSystemContext(rawText);
-  const flat = text.replace(/\s+/g, ' ').trim();
+  // Sin las marcas de formato (**negrita**, viñetas): en la lista se ven como símbolos sueltos.
+  const flat = text.replace(/\*\*/g, '').replace(/(^|\n)\s*[-•]\s+/g, '$1').replace(/\s+/g, ' ').trim();
   if (flat.length === 0) return 'Sin texto…';
   return flat.length > maxLen ? flat.slice(0, maxLen) + '…' : flat;
 }

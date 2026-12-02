@@ -3,6 +3,7 @@ import { supabase } from './supabaseClient'
 import { splitSystemContext, renderRichText, AGENT_MARKER, AGENT_CLOSE_MARKER } from './format'
 import { getDateLabel, isDifferentDay, previousDates } from './time'
 import CustomerEmailBar from './CustomerEmailBar'
+import { Icon } from './theme'
 
 // A partir de este nº de caracteres, el mensaje se colapsa con un "Ver más".
 const COLLAPSE_THRESHOLD = 500
@@ -183,7 +184,7 @@ export default function ChatViewer({ sessionId, onBack, className }) {
 
   if (!sessionId) {
     return (
-      <div className={`chat-viewer ${className || ''}`} style={{ justifyContent: 'center', alignItems: 'center' }}>
+      <div className={`chat-viewer is-empty ${className || ''}`}>
         <div className="empty">Selecciona un chat para comenzar</div>
       </div>
     )
@@ -192,13 +193,13 @@ export default function ChatViewer({ sessionId, onBack, className }) {
   return (
     <div className={`chat-viewer ${className || ''}`}>
       <div className="chat-header">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <button onClick={onBack} className="back-button" aria-label="Volver">←</button>
-          <h2 style={{ fontFamily: 'monospace', fontSize: '13px', color: '#64748b' }}>
-            ID: {sessionId}
-          </h2>
-          <button onClick={copySessionId} className="copy-id-btn" aria-label="Copiar ID de sesión" title="Copiar ID">
-            {copied ? '✓' : '⧉'}
+        <div className="chat-header-main">
+          <button onClick={onBack} className="icon-btn back-button" aria-label="Volver a la bandeja">
+            <Icon name="arrow_back" />
+          </button>
+          <h2 className="session-id" title={sessionId}>{sessionId}</h2>
+          <button onClick={copySessionId} className="icon-btn copy-id-btn" aria-label="Copiar ID de sesión" title="Copiar ID">
+            <Icon name={copied ? 'check' : 'content_copy'} />
           </button>
         </div>
         {!loading && !error && (
@@ -223,7 +224,7 @@ export default function ChatViewer({ sessionId, onBack, className }) {
 
         {error && (
           <div className="viewer-state viewer-error">
-            <p>⚠️ {error}</p>
+            <p>{error}</p>
             <button className="link-btn" onClick={fetchConversation}>Reintentar</button>
           </div>
         )}
@@ -250,7 +251,7 @@ export default function ChatViewer({ sessionId, onBack, className }) {
                     <span>{dateLabel}</span>
                   </div>
                 )}
-                <div className="handoff-close-note">🔓 {text}</div>
+                <div className="handoff-close-note"><Icon name="smart_toy" />{text}</div>
               </div>
             )
           }
@@ -281,7 +282,7 @@ export default function ChatViewer({ sessionId, onBack, className }) {
                   {products.length > 0 && (
                     <div className="product-chips">
                       {products.map((p, idx) => (
-                        <span key={idx} className="product-chip">🏷️ {p}</span>
+                        <span key={idx} className="product-chip">{p}</span>
                       ))}
                     </div>
                   )}
@@ -308,12 +309,12 @@ export default function ChatViewer({ sessionId, onBack, className }) {
 
       {showJumpToBottom && (
         <button className="jump-to-bottom" onClick={scrollToBottom} aria-label="Ir al último mensaje">
-          ↓
+          <Icon name="arrow_downward" />
         </button>
       )}
 
       <form className="reply-box" onSubmit={sendReply}>
-        {sendError && <p className="reply-error">⚠️ {sendError}</p>}
+        {sendError && <p className="reply-error" role="alert"><Icon name="error" />{sendError}</p>}
         {isHandedOff && (
           <button
             type="button"
@@ -321,13 +322,15 @@ export default function ChatViewer({ sessionId, onBack, className }) {
             onClick={closeAgentSession}
             disabled={sending}
           >
-            🔓 Devolver conversación al bot
+            <Icon name="smart_toy" />
+            Devolver conversación al bot
           </button>
         )}
         <div className="reply-row">
           <textarea
             className="reply-input"
             placeholder="Responder como agente…"
+            aria-label="Responder como agente"
             value={replyText}
             onChange={(e) => setReplyText(e.target.value)}
             onKeyDown={(e) => {
