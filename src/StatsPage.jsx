@@ -213,7 +213,7 @@ export default function StatsPage() {
               </ChartCard>
 
               <ChartCard
-                title="Valoración de Manolito"
+                title="Valoración de Manolín"
                 subtitle='Clics en "¿Te he resuelto las dudas?"'
                 table={{
                   labelHeader: 'Respuesta',
