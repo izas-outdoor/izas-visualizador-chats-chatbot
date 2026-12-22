@@ -431,6 +431,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 
 .sidebar-input:focus { border-color: var(--accent); }
+
+.search-error {
+  margin: 0;
+  padding: 0 6px;
+  font-size: 12px;
+  color: var(--error);
+}
 .sidebar-input::placeholder { color: var(--muted); }
 
 select.sidebar-input {

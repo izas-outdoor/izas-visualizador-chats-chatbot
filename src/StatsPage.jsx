@@ -1,10 +1,10 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   ResponsiveContainer, BarChart, Bar, AreaChart, Area,
   XAxis, YAxis, CartesianGrid, Tooltip, LabelList, ReferenceDot
 } from 'recharts'
-import { useSessions } from './useSessions'
-import { computeStats, FEEDBACK_YES, FEEDBACK_NO } from './stats'
+import { supabase } from './supabaseClient'
+import { buildStats, FEEDBACK_YES, FEEDBACK_NO } from './stats'
 import { useTheme } from './theme'
 
 // Un único color de marca para todas las gráficas de una sola serie (magnitud /
@@ -144,8 +144,28 @@ function TrendChart({ data, xKey, colors }) {
 }
 
 export default function StatsPage() {
-  const { sessions, loading, error } = useSessions()
-  const stats = useMemo(() => computeStats(sessions), [sessions])
+  // Las cifras las calcula la base de datos (chat_stats): solo viaja el resultado.
+  const [raw, setRaw] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  useEffect(() => {
+    let cancelled = false
+    supabase.rpc('chat_stats').then(({ data, error }) => {
+      if (cancelled) return
+      if (error) {
+        setError(/chat_stats/.test(error.message || '')
+          ? 'Falta preparar la base de datos: ejecuta SUPABASE_VISUALIZADOR.sql en Supabase.'
+          : 'No se pudieron cargar las estadísticas: ' + error.message)
+      } else {
+        setRaw(data)
+      }
+      setLoading(false)
+    })
+    return () => { cancelled = true }
+  }, [])
+
+  const stats = useMemo(() => buildStats(raw || {}), [raw])
   const { theme } = useTheme()
   const C = PALETTES[theme] || PALETTES.light
 

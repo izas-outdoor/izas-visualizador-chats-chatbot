@@ -1,21 +1,48 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect, useRef } from 'react'
 import { supabaseConfigError } from './supabaseClient'
 import { formatSpainTime, getDateLabel, isDifferentDay, toLocalDateString } from './time'
-import { cleanPreview, highlight, AGENT_MARKER, AGENT_CLOSE_MARKER } from './format'
+import { cleanPreview, highlight } from './format'
 import StatsBar from './StatsBar'
 import { isUnread, markSeen } from './unread'
-import { useSessions } from './useSessions'
+import { searchSessionIds } from './useSessions'
 import { emailFailed } from './CustomerEmailBar'
 import { Icon } from './theme'
 
-export default function ChatList({ onSelect, selectedId, onSignOut }) {
-  const { sessions, loading, error, refetch } = useSessions()
+// Se pintan los chats por tramos: con miles de elementos de golpe la lista va lenta.
+const RENDER_STEP = 150
+
+export default function ChatList({ sessions, loading, error, refetch, onSelect, selectedId, onSignOut }) {
 
   // --- FILTROS ---
   const [categoryFilter, setCategoryFilter] = useState('ALL')
   const [searchTerm, setSearchTerm] = useState('')
   const [dateFilter, setDateFilter] = useState('')
   const [unreadOnly, setUnreadOnly] = useState(false)
+
+  // --- BÚSQUEDA (en la base de datos, con una pequeña espera mientras se escribe) ---
+  const [searchIds, setSearchIds] = useState(null) // Set de session_id, o null si no hay búsqueda
+  const [searching, setSearching] = useState(false)
+  const [searchError, setSearchError] = useState(null)
+
+  useEffect(() => {
+    const term = searchTerm.trim()
+    setSearchError(null)
+    if (!term) { setSearchIds(null); setSearching(false); return }
+
+    let cancelled = false
+    setSearching(true)
+    const timer = setTimeout(async () => {
+      try {
+        const ids = await searchSessionIds(term)
+        if (!cancelled) setSearchIds(ids)
+      } catch (err) {
+        if (!cancelled) setSearchError('No se pudo buscar: ' + (err.message || 'error desconocido'))
+      } finally {
+        if (!cancelled) setSearching(false)
+      }
+    }, 300)
+    return () => { cancelled = true; clearTimeout(timer) }
+  }, [searchTerm])
 
   // Categorías únicas para el selector
   const uniqueCategories = useMemo(() => {
@@ -32,38 +59,46 @@ export default function ChatList({ onSelect, selectedId, onSignOut }) {
       const sessionDate = toLocalDateString(session.updated_at)
       const matchDate = !dateFilter || sessionDate === dateFilter
 
-      const matchSearch = !searchTerm ||
-        session.session_id.toLowerCase().includes(term) ||
-        session.conversation?.some(msg => msg.content && msg.content.toLowerCase().includes(term))
+      // El id se filtra al instante; el texto de los mensajes, con el resultado de la base de datos.
+      const matchSearch = !term.trim() ||
+        session.session_id.toLowerCase().includes(term.trim()) ||
+        (searchIds?.has(session.session_id) ?? false)
 
       const matchUnread = !unreadOnly || (session.session_id !== selectedId && isUnread(session))
 
       return matchCategory && matchDate && matchSearch && matchUnread
     })
-  }, [sessions, categoryFilter, dateFilter, searchTerm, unreadOnly, selectedId])
+  }, [sessions, categoryFilter, dateFilter, searchTerm, searchIds, unreadOnly, selectedId])
+
+  // --- PINTADO POR TRAMOS ---
+  const [visibleCount, setVisibleCount] = useState(RENDER_STEP)
+  const listRef = useRef(null)
+  const sentinelRef = useRef(null)
+  const visibleSessions = filteredSessions.slice(0, visibleCount)
+
+  // Al cambiar los filtros se vuelve al principio
+  useEffect(() => { setVisibleCount(RENDER_STEP) }, [categoryFilter, dateFilter, searchTerm, unreadOnly])
+
+  // Al acercarse al final de lo pintado, se añade otro tramo
+  useEffect(() => {
+    const sentinel = sentinelRef.current
+    if (!sentinel || visibleCount >= filteredSessions.length) return
+    const observer = new IntersectionObserver(
+      (entries) => { if (entries[0].isIntersecting) setVisibleCount(c => c + RENDER_STEP) },
+      { root: listRef.current, rootMargin: '600px' }
+    )
+    observer.observe(sentinel)
+    return () => observer.disconnect()
+  }, [visibleCount, filteredSessions.length])
 
   // Helpers visuales
-  const getMessageCount = (conversation) => Array.isArray(conversation) ? conversation.length : 0
-  const getLastContent = (conversation) =>
-    Array.isArray(conversation) && conversation.length > 0
-      ? conversation[conversation.length - 1]?.content
-      : ''
   const isUrgentCat = (cat) => cat?.toUpperCase().includes('HUMANA')
 
-  // Para una derivación, mira el último marcador (de agente o de cierre) en
-  // la conversación para saber si sigue abierta o ya se resolvió. Devuelve
-  // null si la sesión no es una derivación.
+  // Para una derivación, el último marcador de agente (lo calcula la vista)
+  // dice si sigue abierta o ya se resolvió. Devuelve null si no es una derivación.
   const getHandoffState = (session) => {
     if (!isUrgentCat(session.category)) return null
-    const conv = session.conversation
-    if (!Array.isArray(conv)) return 'abierta'
-    for (let i = conv.length - 1; i >= 0; i--) {
-      const content = conv[i]?.content
-      if (typeof content !== 'string') continue
-      if (content.startsWith(AGENT_CLOSE_MARKER)) return 'resuelta'
-      if (content.startsWith(AGENT_MARKER)) return 'abierta'
-    }
-    return 'abierta'
+    return session.last_marker === 'cierre' ? 'resuelta' : 'abierta'
   }
 
   const getBadgeClass = (session) => {
@@ -97,7 +132,7 @@ export default function ChatList({ onSelect, selectedId, onSignOut }) {
   }
 
   return (
-    <div className="chat-list">
+    <div className="chat-list" ref={listRef}>
 
       {/* --- HEADER CON CONTROLES --- */}
       <div className="sidebar-header">
@@ -105,7 +140,7 @@ export default function ChatList({ onSelect, selectedId, onSignOut }) {
           <h3 className="sidebar-title">
             Bandeja de entrada
             {hasActiveFilters && !loading && (
-              <span className="results-count"> · {filteredSessions.length} de {sessions.length}</span>
+              <span className="results-count"> · {searching ? 'buscando…' : `${filteredSessions.length} de ${sessions.length}`}</span>
             )}
           </h3>
           {onSignOut && (
@@ -150,6 +185,7 @@ export default function ChatList({ onSelect, selectedId, onSignOut }) {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
+          {searchError && <p className="search-error" role="alert">{searchError}</p>}
 
           <input
             type="date"
@@ -193,9 +229,9 @@ export default function ChatList({ onSelect, selectedId, onSignOut }) {
       )}
 
       {/* --- LISTA DE RESULTADOS --- */}
-      {!error && !loading && filteredSessions.map((s, i) => {
+      {!error && !loading && visibleSessions.map((s, i) => {
         const unread = selectedId !== s.session_id && isUnread(s)
-        const showDateSeparator = isDifferentDay(s.updated_at, filteredSessions[i - 1]?.updated_at)
+        const showDateSeparator = isDifferentDay(s.updated_at, visibleSessions[i - 1]?.updated_at)
         const dateLabel = showDateSeparator ? getDateLabel(s.updated_at) : null
 
         return (
@@ -212,14 +248,14 @@ export default function ChatList({ onSelect, selectedId, onSignOut }) {
             >
               {unread && <span className="unread-dot" aria-label="No leído" />}
               <div className="chat-id">{highlight(s.session_id, searchTerm)}</div>
-              <div className="chat-preview">{highlight(cleanPreview(getLastContent(s.conversation)), searchTerm)}</div>
+              <div className="chat-preview">{highlight(cleanPreview(s.last_content || ''), searchTerm)}</div>
               <div className="chat-meta">
                 <span className={getBadgeClass(s)}>
                   {getBadgeLabel(s)}
                 </span>
                 {emailFailed(s) && <span className="badge urgent">Correo no enviado</span>}
                 <span className="meta-right">
-                  <span className="msg-count">{getMessageCount(s.conversation)} msg</span>
+                  <span className="msg-count">{s.message_count ?? 0} msg</span>
                   <span className="num">{formatSpainTime(s.updated_at)}</span>
                 </span>
               </div>
@@ -228,7 +264,11 @@ export default function ChatList({ onSelect, selectedId, onSignOut }) {
         )
       })}
 
-      {!error && !loading && filteredSessions.length === 0 && (
+      {!error && !loading && visibleCount < filteredSessions.length && (
+        <div ref={sentinelRef} className="list-state"><div className="spinner" /></div>
+      )}
+
+      {!error && !loading && !searching && filteredSessions.length === 0 && (
         <div className="list-state empty-state">
           <p>No se encontraron chats.</p>
           <button className="link-btn" onClick={clearFilters}>Limpiar filtros</button>

@@ -5,6 +5,7 @@ import Login from './Login'
 import StatsPage from './StatsPage'
 import { supabase, supabaseConfigError } from './supabaseClient'
 import { Icon, ThemeToggle } from './theme'
+import { useSessions } from './useSessions'
 
 export default function App() {
   // Enlace directo desde el email de aviso: ?session=<id> abre ese chat ya
@@ -37,6 +38,10 @@ export default function App() {
 
     return () => listener.subscription.unsubscribe()
   }, [])
+
+  // La lista se carga una sola vez aquí (y no en ChatList) para no volver a
+  // descargarla cada vez que se cambia de pestaña.
+  const list = useSessions({ enabled: !!session })
 
   if (session === undefined) {
     return <div className="auth-loading">Cargando…</div>
@@ -85,6 +90,7 @@ export default function App() {
         ) : (
           <div className="layout">
             <ChatList
+              {...list}
               onSelect={(id) => setSelectedId(id)}
               selectedId={selectedId}
             />
